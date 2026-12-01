@@ -60,6 +60,15 @@ if (PHP_SAPI !== 'cli') {
     // PHP macht aus der Kopfzeile «X-ETL-Token» den Eintrag HTTP_X_ETL_TOKEN.
     $token = (string) ($_SERVER['HTTP_X_ETL_TOKEN'] ?? '');
 
+    // Früher stand das Token in der Adresse («?token=…»). Das geht nicht mehr.
+    // Damit ein alter Cronjob nicht still scheitert, sagen wir klar, warum.
+    if (isset($_GET['token'])) {
+        http_response_code(403);
+        exit("Kein Zugriff: Das Token gehört nicht mehr in die Adresse.\n"
+            . "Den Cronjob ändern auf «php etl/load.php» (direkt auf dem Server)\n"
+            . "oder das Token in der Kopfzeile «X-ETL-Token» mitschicken.\n");
+    }
+
     // hash_equals vergleicht die zwei Texte auf sichere Art.
     if ($etlToken === '' || !hash_equals($etlToken, $token)) {
         http_response_code(403);
